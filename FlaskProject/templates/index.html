@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Generator</title>
+
+  <!-- Optional: Poppins font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(255, 255, 255, 0.06);
+      --text: rgba(255, 255, 255, 0.92);
+      --muted: rgba(255, 255, 255, 0.68);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #7aa2ff;
+      --accent-2: #70f0c4;
+      --danger: #ff6b6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(122, 162, 255, 0.25), transparent 50%),
+                  radial-gradient(900px 500px at 90% 30%, rgba(112, 240, 196, 0.18), transparent 50%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 0 0 18px 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      outline: none;
+      font-size: 1rem;
+    }
+
+    input[type="text"]::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: transform 0.06s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1020;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      background: rgba(255, 107, 107, 0.10);
+      color: #ffd7d7;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .qr {
+      width: min(280px, 70vw);
+      height: auto;
+      border-radius: 14px;
+      background: white;
+      padding: 12px;
+    }
+
+    .result p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    @media (max-width: 640px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>QR Code Generator</h1>
+      <p class="subtitle">
+        Paste a link or any text and instantly generate a scannable QR code — displayed inline, no file writes required.
+      </p>
+
+      <form action="/" method="POST" autocomplete="off">
+        <label for="link" class="sr-only" style="position:absolute;left:-9999px;">Link or text</label>
+        <input
+          id="link"
+          type="text"
+          name="link"
+          placeholder="https://example.com"
+          value="{{ input_value }}"
+        />
+        <button class="btn btn-primary" type="submit">Generate</button>
+      </form>
+
+      <div class="hint">Tip: You can encode URLs, Wi-Fi passwords, short notes, or any text.</div>
+
+      {% if error %}
+        <div class="alert" role="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if data %}
+        <div class="result">
+          <img class="qr" src="{{ data }}" alt="Generated QR code" />
+          <p>Scan it with your phone camera or a QR reader.</p>
+
+          <div class="actions">
+            <form action="/download" method="POST" style="margin:0;">
+              <input type="hidden" name="link" value="{{ input_value }}">
+              <button class="btn btn-secondary" type="submit">Download PNG</button>
+            </form>
+
+            <button
+              class="btn btn-secondary"
+              type="button"
+              onclick="navigator.clipboard.writeText(document.getElementById('link').value)"
+            >
+              Copy text
+            </button>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
